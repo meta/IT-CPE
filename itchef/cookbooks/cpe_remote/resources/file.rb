@@ -98,15 +98,14 @@ action :create do
       reason = file_source.nil? ?
         'the source url could not be resolved (gen_url/cpe distro API ' +
         'returned nil)' :
-        "a HEAD request to the source url failed - invalid or unreachable " +
+        'a HEAD request to the source url failed - invalid or unreachable ' +
         "(#{file_source})"
-      raise "cpe_remote_file[#{new_resource.folder_name}]: refusing to " +
+      fail "cpe_remote_file[#{new_resource.folder_name}]: refusing to " +
             "download '#{filename}' to '#{new_resource.path}' because " +
             "#{reason}."
     end
 
-    hders = new_resource.headers ?
-      new_resource.headers : auth_headers(file_source, 'GET')
+    hders = new_resource.headers.to_h
     node['cpe_remote']['additional_headers'].each do |k, v|
       hders[k] = v
     end

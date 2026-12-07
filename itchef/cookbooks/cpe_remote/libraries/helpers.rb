@@ -37,23 +37,11 @@ module CPE
       http = Chef::HTTP::Simple.new(url)
       # CHEF-4762: we expect a nil return value from Chef::HTTP for a
       # "200 Success" response and false for a "304 Not Modified" response
-      headers = auth_headers(url, 'HEAD')
-      http.head(url, headers)
+      http.head(url)
       true
     rescue StandardError
       Chef::Log.warn("INVALID URL GIVEN: #{url}")
       false
-    end
-
-    def auth_headers(url, method)
-      if defined?(CPE::Distro)
-        CPE::Distro.auth_headers(url, method)
-      else
-        {}
-      end
-    rescue StandardError
-      Chef::Log.warn('Building auth headers failed')
-      {}
     end
 
     def validate_checksum(path, checksum)
