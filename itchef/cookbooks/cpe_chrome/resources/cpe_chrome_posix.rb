@@ -25,6 +25,7 @@ action :config do
   install_repos
   install_chrome
   manage_chrome
+  manage_device_trust_linux
   manage_chrome_extensions
 end
 
@@ -179,6 +180,51 @@ action_class do
         group node.root_group
         mode '0644'
       end
+    end
+  end
+
+  def manage_device_trust_linux
+    return unless node.linux?
+    return unless node['cpe_chrome']['manage_device_trust']
+
+    directory '/etc/default' do
+      mode '0755'
+      owner node.root_user
+      group node.root_group
+    end
+
+    # The Chrome package's post-install script sets up Device Trust key
+    # management (chromemgmt group, setgid helper, signing key file) only when
+    # /etc/default/google-chrome has this line.
+    append_if_no_line 'enable chrome device trust key management' do
+      path '/etc/default/google-chrome'
+      line 'install_device_trust_key_management_command=true'
+      eol "\n"
+      owner node.root_user
+      group node.root_group
+      mode '0644'
+    end
+
+    # Repair hosts that installed Chrome without that line, matching the
+    # package's chrome_management_service_setup().
+    group 'chromemgmt'
+
+    file '/opt/google/chrome/chrome-management-service' do
+      only_if { ::File.exist?('/opt/google/chrome/chrome-management-service') }
+      owner node.root_user
+      group 'chromemgmt'
+      mode '2755'
+    end
+
+    # Chrome expects exactly 0664 with group chromemgmt: the browser reads the
+    # key as the logged-in user, and only the setgid helper writes it. Leave
+    # content unmanaged; it holds the key.
+    file '/etc/opt/chrome/policies/enrollment/DeviceTrustSigningKey' do
+      only_if { ::Dir.exist?('/etc/opt/chrome/policies/enrollment') }
+      owner node.root_user
+      group 'chromemgmt'
+      mode '0664'
+      action :create
     end
   end
 

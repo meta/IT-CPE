@@ -16,6 +16,7 @@ Attributes
 * node['cpe_chrome']['profile']
 * node['cpe_chrome']['mp']
 * node['cpe_chrome']['canary_ignored_prefs']
+* node['cpe_chrome']['manage_device_trust']
 
 Usage
 -----
@@ -159,6 +160,18 @@ the attributes `manage_repo` and `install_package` set to `false`:
 
 These attributes are set to true by default. It can be disabled by
 adding the above commands to your cpe_user_customizations::${USER}.
+
+On Linux, `node['cpe_chrome']['manage_device_trust']` (default `true`)
+manages Device Trust key-management setup: the `chromemgmt` group, the
+setgid `chrome-management-service` helper, the `DeviceTrustSigningKey`
+file, and the `install_device_trust_key_management_command` gate in
+`/etc/default/google-chrome` that makes the Chrome package post-install
+script run its vendor setup. Without this, enrolled browsers fail Device
+Trust key rotation. Set to `false` to skip all of it:
+
+```
+  node.default['cpe_chrome']['manage_device_trust'] = false
+```
 
 *macOS Only*
 The profile's organization key defaults to `Facebook` unless

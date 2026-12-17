@@ -9,10 +9,11 @@
 
   },
   "dependencies": {
-    "cpe_profiles": ">= 0.0.0",
     "cpe_helpers": ">= 0.0.0",
+    "cpe_profiles": ">= 0.0.0",
     "fb_helpers": ">= 0.0.0",
-    "fb_osquery": ">= 0.0.0"
+    "fb_osquery": ">= 0.0.0",
+    "line": ">= 0.0.0"
   },
   "providing": {
 
